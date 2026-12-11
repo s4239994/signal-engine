@@ -13,6 +13,14 @@ st.set_page_config(page_title="Signal Engine", page_icon="📡", layout="wide")
 
 SAMPLE_LEADS_FILE = Path(__file__).parent / "data" / "sample_leads.csv"
 
+
+def has_api_key() -> bool:
+    """True when an Anthropic key is configured, so public demos start with AI off."""
+    try:
+        return bool(st.secrets.get("ANTHROPIC_API_KEY"))
+    except Exception:
+        return False
+
 ACCENT = "#3b82f6"
 ACCENT_2 = "#1d4ed8"
 ACCENT_3 = "#93c5fd"
@@ -142,7 +150,7 @@ with st.sidebar:
     st.divider()
     generate_openers = st.checkbox(
         "Generate AI-personalized openers (Claude)",
-        value=True,
+        value=has_api_key(),
         help="Costs a small fraction of a cent per lead. Needs ANTHROPIC_API_KEY in secrets.",
     )
 
@@ -157,7 +165,7 @@ elif uploaded is not None:
 else:
     leads_df = pd.DataFrame(columns=["name", "url"])
 
-st.dataframe(leads_df, use_container_width=True, height=150)
+st.dataframe(leads_df, width="stretch", height=150)
 
 run_clicked = st.button("Run Signal Engine", type="primary", disabled=leads_df.empty)
 
